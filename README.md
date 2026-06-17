@@ -17,6 +17,12 @@ O jogador acumula pontos Kaizen conforme a fábrica produz peças boas e usa ess
 
 ---
 
+Deploy
+
+A aplicação está disponível em produção pela Vercel:
+
+https://kaizen-challenge.vercel.app/
+
 ## Como rodar
 
 Instale as dependências:
