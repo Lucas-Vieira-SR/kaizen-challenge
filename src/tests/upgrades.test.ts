@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { calculateUpgradeCost, canBuyUpgrade } from "../game/engine";
+import { buyUpgrade, calculateUpgradeCost, canBuyUpgrade } from "../game/engine";
 import { createInitialGameState } from "../game/state";
 
 describe("calculateUpgradeCost", () => {
@@ -43,5 +43,43 @@ describe("canBuyUpgrade", () => {
     };
 
     expect(canBuyUpgrade(state, "fiveS")).toBe(false);
+  });
+});
+
+describe("buyUpgrade", () => {
+  it("should discount the upgrade cost and increase purchase count", () => {
+    const state = {
+      ...createInitialGameState(),
+      kaizenPoints: 50,
+    };
+
+    const nextState = buyUpgrade(state, "fiveS");
+
+    expect(nextState.kaizenPoints).toBe(0);
+    expect(nextState.upgrades.fiveS).toBe(1);
+  });
+
+  it("should not change state when the player cannot buy the upgrade", () => {
+    const state = createInitialGameState();
+
+    const nextState = buyUpgrade(state, "fiveS");
+
+    expect(nextState).toBe(state);
+  });
+
+  it("should use the scaled cost after previous purchases", () => {
+    const state = {
+      ...createInitialGameState(),
+      kaizenPoints: 75,
+      upgrades: {
+        ...createInitialGameState().upgrades,
+        fiveS: 1,
+      },
+    };
+
+    const nextState = buyUpgrade(state, "fiveS");
+
+    expect(nextState.kaizenPoints).toBe(0);
+    expect(nextState.upgrades.fiveS).toBe(2);
   });
 });

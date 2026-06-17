@@ -23,3 +23,21 @@ export function canBuyUpgrade(state: GameState, upgradeId: UpgradeId): boolean {
 
   return state.kaizenPoints >= currentCost;
 }
+
+export function buyUpgrade(state: GameState, upgradeId: UpgradeId): GameState {
+  if(!canBuyUpgrade(state, upgradeId)) {
+    return state;
+  }
+
+  const currentPurchases = state.upgrades[upgradeId];
+  const currentCost = calculateUpgradeCost(upgradeId, currentPurchases);
+
+  return {
+    ...state,
+    kaizenPoints: state.kaizenPoints - currentCost,
+    upgrades: {
+      ...state.upgrades,
+      [upgradeId]: currentPurchases + 1,
+    },
+  };
+}
