@@ -8,10 +8,19 @@ import {
 } from "./game/engine";
 import { createInitialGameState } from "./game/state";
 import { UPGRADES } from "./game/upgrades";
-import type { UpgradeId } from "./game/types";
+import type { RankingEntry, UpgradeId } from "./game/types";
+import { updateRanking } from "./game/ranking";
+import {
+  loadRankingFromStorage,
+  saveRankingToStorage,
+} from "./game/storage";
 
 function App() {
   const [gameState, setGameState] = useState(() => createInitialGameState());
+  const [ranking, setRanking] = useState<RankingEntry[]>(() =>
+    loadRankingFromStorage(),
+);
+  const [playerName, setPlayerName] = useState("");
   const lastUpdateRef = useRef<number | null>(null);
   const upgradeIds = Object.keys(UPGRADES) as UpgradeId[];
 
@@ -47,6 +56,32 @@ function App() {
   function handleBuyUpgrade(upgradeId: UpgradeId): void {
     setGameState((currentState) => buyUpgrade(currentState, upgradeId));
   }
+
+  function handleSaveScore(event: Parameters<React.FormEventHandler<HTMLFormElement>>[0]): void {
+  event.preventDefault();
+
+  const trimmedPlayerName = playerName.trim();
+
+  if (trimmedPlayerName.length === 0) {
+    return;
+  }
+
+  const nextRankingEntry: RankingEntry = {
+    playerName: trimmedPlayerName,
+    score: Math.floor(gameState.kaizenPoints),
+    savedAt: new Date().toISOString(),
+  };
+
+  setRanking((currentRanking) => {
+    const nextRanking = updateRanking(currentRanking, nextRankingEntry);
+
+    saveRankingToStorage(nextRanking);
+
+    return nextRanking;
+});
+
+  setPlayerName("");
+}
 
   return (
     <main className="app">
@@ -118,26 +153,26 @@ function App() {
       </section>
 
       <section className="realtime-dashboard">
-  <div className="section-heading">
-    <p className="eyebrow">Dashboard</p>
-    <h2>Indicadores em tempo real</h2>
-  </div>
+        <div className="section-heading">
+          <p className="eyebrow">Dashboard</p>
+          <h2>Indicadores em tempo real</h2>
+        </div>
 
-  <div className="chart-grid">
-    <article className="chart-card">
-      <div className="chart-header">
-        <span>Produção acumulada</span>
-        <strong>{Math.floor(gameState.totalProduced)}</strong>
-      </div>
+        <div className="chart-grid">
+          <article className="chart-card">
+            <div className="chart-header">
+              <span>Produção acumulada</span>
+              <strong>{Math.floor(gameState.totalProduced)}</strong>
+            </div>
 
-      <div className="line-chart" aria-label="Gráfico de linha de produção acumulada">
-        <span
-          className="line-chart-fill"
-          style={{
-            width: `${Math.min(Math.floor(gameState.totalProduced), 100)}%`,
-          }}
-        />
-      </div>
+        <div className="line-chart" aria-label="Gráfico de linha de produção acumulada">
+            <span
+              className="line-chart-fill"
+              style={{
+                width: `${Math.min(Math.floor(gameState.totalProduced), 100)}%`,
+              }}
+            />
+        </div>
     </article>
 
     <article className="chart-card">
@@ -175,6 +210,45 @@ function App() {
           </article>
         </div>
     </section>
+
+    <section className="ranking-panel">
+  <div className="section-heading">
+    <p className="eyebrow">Ranking</p>
+    <h2>Salvar pontuação</h2>
+  </div>
+
+  <form className="score-form" onSubmit={handleSaveScore}>
+    <label htmlFor="playerName">Nome do jogador</label>
+
+    <div className="score-form-row">
+      <input
+        id="playerName"
+        type="text"
+        value={playerName}
+        onChange={(event) => setPlayerName(event.target.value)}
+        placeholder="Digite seu nome"
+      />
+
+      <button type="submit" className="buy-button">
+        Salvar pontuação
+      </button>
+    </div>
+  </form>
+
+  <div className="ranking-list">
+    {ranking.length === 0 ? (
+      <p className="empty-ranking">Nenhuma pontuação salva ainda.</p>
+    ) : (
+      ranking.map((entry, index) => (
+        <div className="ranking-entry" key={entry.playerName}>
+          <span>#{index + 1}</span>
+          <strong>{entry.playerName}</strong>
+          <span>{Math.floor(entry.score)} pts</span>
+        </div>
+      ))
+    )}
+  </div>
+</section>
 
       <section className="upgrades-panel">
         <div className="section-heading">

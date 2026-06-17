@@ -298,6 +298,75 @@ h1 {
   font-size: 0.9rem;
 }
 
+.ranking-panel {
+  max-width: 960px;
+  margin: 24px auto 0;
+  padding: 28px;
+  border-radius: 24px;
+  background: #111827;
+  border: 1px solid #334155;
+}
+
+.score-form {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.score-form label {
+  color: #cbd5e1;
+  font-weight: 700;
+}
+
+.score-form-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px;
+}
+
+.score-form input {
+  min-width: 0;
+  border: 1px solid #334155;
+  border-radius: 14px;
+  padding: 12px 14px;
+  background: #0f172a;
+  color: #f8fafc;
+  font: inherit;
+}
+
+.score-form input::placeholder {
+  color: #64748b;
+}
+
+.ranking-list {
+  display: grid;
+  gap: 10px;
+}
+
+.empty-ranking {
+  margin: 0;
+  color: #94a3b8;
+}
+
+.ranking-entry {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #1e293b;
+  border: 1px solid #334155;
+}
+
+.ranking-entry span {
+  color: #94a3b8;
+}
+
+.ranking-entry strong {
+  color: #f8fafc;
+}
+
 @keyframes move-product {
   from {
     left: -32px;
@@ -326,6 +395,14 @@ h1 {
   .app {
     padding: 16px;
   }
+
+  .score-form-row {
+  grid-template-columns: 1fr;
+}
+
+  .ranking-entry {
+    grid-template-columns: 1fr;
+}
 
   .hero,
   .upgrades-panel {
