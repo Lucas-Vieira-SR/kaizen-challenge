@@ -83,3 +83,97 @@ describe("buyUpgrade", () => {
     expect(nextState.upgrades.fiveS).toBe(2);
   });
 });
+
+describe("buyUpgrade effects", () => {
+  it("should apply 5S effects", () => {
+    const state = {
+      ...createInitialGameState(),
+      kaizenPoints: 50,
+    };
+
+    const nextState = buyUpgrade(state, "fiveS");
+
+    expect(nextState.defectRate).toBeCloseTo(0.25);
+    expect(nextState.productionPerSecond).toBeCloseTo(1.1);
+  });
+
+  it("should apply Kanban effects", () => {
+    const state = {
+      ...createInitialGameState(),
+      kaizenPoints: 200,
+    };
+
+    const nextState = buyUpgrade(state, "kanban");
+
+    expect(nextState.productionPerSecond).toBeCloseTo(1.2);
+  });
+
+  it("should apply Poka-Yoke effects", () => {
+    const state = {
+      ...createInitialGameState(),
+      kaizenPoints: 500,
+    };
+
+    const nextState = buyUpgrade(state, "pokaYoke");
+
+    expect(nextState.defectRate).toBeCloseTo(0.15);
+  });
+
+  it("should apply TPM effects", () => {
+    const state = {
+      ...createInitialGameState(),
+      kaizenPoints: 1500,
+    };
+
+    const nextState = buyUpgrade(state, "tpm");
+
+    expect(nextState.oee).toBeCloseTo(0.55);
+    expect(nextState.defectRate).toBeCloseTo(0.2);
+  });
+
+  it("should apply Andon effects", () => {
+    const state = {
+      ...createInitialGameState(),
+      kaizenPoints: 4000,
+    };
+
+    const nextState = buyUpgrade(state, "andon");
+
+    expect(nextState.autoRecoveryUnlocked).toBe(true);
+  });
+
+  it("should apply Heijunka effects", () => {
+    const state = {
+      ...createInitialGameState(),
+      kaizenPoints: 10000,
+    };
+
+    const nextState = buyUpgrade(state, "heijunka");
+
+    expect(nextState.oee).toBeCloseTo(0.65);
+  });
+
+  it("should not allow defect rate below 0", () => {
+    const state = {
+      ...createInitialGameState(),
+      kaizenPoints: 500,
+      defectRate: 0.1,
+    };
+
+    const nextState = buyUpgrade(state, "pokaYoke");
+
+    expect(nextState.defectRate).toBe(0);
+  });
+
+  it("should not allow OEE above 100%", () => {
+    const state = {
+      ...createInitialGameState(),
+      kaizenPoints: 10000,
+      oee: 0.9,
+    };
+
+    const nextState = buyUpgrade(state, "heijunka");
+
+    expect(nextState.oee).toBe(1);
+  });
+});
