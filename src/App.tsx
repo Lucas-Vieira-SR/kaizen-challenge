@@ -15,6 +15,12 @@ function App() {
   const lastUpdateRef = useRef<number | null>(null);
   const upgradeIds = Object.keys(UPGRADES) as UpgradeId[];
 
+  const oeePercent = Math.round(gameState.oee * 100);
+  const defectPercent = Math.round(gameState.defectRate * 100);
+  const estimatedDefectsPerMinute = Math.round(
+    gameState.productionPerSecond * 60 * gameState.defectRate,
+  );
+
   useEffect(() => {
     lastUpdateRef.current = Date.now();
 
@@ -61,6 +67,20 @@ function App() {
         </article>
 
         <article className="metric-card">
+          <span className="metric-label">Produção acumulada</span>
+          <strong className="metric-value">
+            {Math.floor(gameState.totalProduced)}
+          </strong>
+        </article>
+
+        <article className="metric-card">
+          <span className="metric-label">Defeitos acumulados</span>
+          <strong className="metric-value">
+            {Math.floor(gameState.totalDefects)}
+          </strong>
+        </article>
+
+        <article className="metric-card">
           <span className="metric-label">Produção / segundo</span>
           <strong className="metric-value">
             {gameState.productionPerSecond.toFixed(1)}
@@ -96,6 +116,65 @@ function App() {
           <div className="machine machine-output">Qualidade</div>
         </div>
       </section>
+
+      <section className="realtime-dashboard">
+  <div className="section-heading">
+    <p className="eyebrow">Dashboard</p>
+    <h2>Indicadores em tempo real</h2>
+  </div>
+
+  <div className="chart-grid">
+    <article className="chart-card">
+      <div className="chart-header">
+        <span>Produção acumulada</span>
+        <strong>{Math.floor(gameState.totalProduced)}</strong>
+      </div>
+
+      <div className="line-chart" aria-label="Gráfico de linha de produção acumulada">
+        <span
+          className="line-chart-fill"
+          style={{
+            width: `${Math.min(Math.floor(gameState.totalProduced), 100)}%`,
+          }}
+        />
+      </div>
+    </article>
+
+    <article className="chart-card">
+            <div className="chart-header">
+              <span>Defeitos por minuto</span>
+              <strong>{estimatedDefectsPerMinute}</strong>
+            </div>
+
+            <div className="bar-chart" aria-label="Gráfico de defeitos por minuto">
+              <span
+                className="bar-chart-fill"
+                style={{
+                  height: `${Math.min(estimatedDefectsPerMinute * 3, 100)}%`,
+                }}
+              />
+            </div>
+          </article>
+
+          <article className="chart-card">
+            <div className="chart-header">
+              <span>OEE</span>
+              <strong>{oeePercent}%</strong>
+            </div>
+
+            <div className="gauge" aria-label="Indicador de OEE">
+              <span
+                className="gauge-fill"
+                style={{
+                  width: `${oeePercent}%`,
+                }}
+              />
+            </div>
+
+            <p className="chart-note">Defeito atual: {defectPercent}%</p>
+          </article>
+        </div>
+    </section>
 
       <section className="upgrades-panel">
         <div className="section-heading">
