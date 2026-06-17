@@ -1,13 +1,41 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import "./App.css";
-import { calculateUpgradeCost, canBuyUpgrade } from "./game/engine";
+import {
+  advanceGameByDelta,
+  calculateUpgradeCost,
+  canBuyUpgrade,
+} from "./game/engine";
 import { createInitialGameState } from "./game/state";
 import { UPGRADES } from "./game/upgrades";
 import type { UpgradeId } from "./game/types";
 
 function App() {
-  const [gameState] = useState(() => createInitialGameState());
+  const [gameState, setGameState] = useState(() => createInitialGameState());
+  const lastUpdateRef = useRef<number | null>(null);
   const upgradeIds = Object.keys(UPGRADES) as UpgradeId[];
+
+  useEffect(() => {
+  lastUpdateRef.current = Date.now();
+
+  const intervalId = window.setInterval(() => {
+    const now = Date.now();
+
+    if (lastUpdateRef.current === null) {
+      lastUpdateRef.current = now;
+      return;
+    }
+
+    const deltaMs = now - lastUpdateRef.current;
+
+    lastUpdateRef.current = now;
+
+    setGameState((currentState) => advanceGameByDelta(currentState, deltaMs));
+  }, 250);
+
+  return () => {
+    window.clearInterval(intervalId);
+  };
+}, []);
 
   return (
     <main className="app">
@@ -22,7 +50,7 @@ function App() {
       <section className="dashboard-grid">
         <article className="metric-card">
           <span className="metric-label">Pontos Kaizen</span>
-          <strong className="metric-value">{gameState.kaizenPoints}</strong>
+          <strong className="metric-value">{Math.floor(gameState.kaizenPoints)}</strong>
         </article>
 
         <section className="upgrades-panel">
