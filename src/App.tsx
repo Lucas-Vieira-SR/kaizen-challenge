@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import {
   advanceGameByDelta,
+  buyUpgrade,
   calculateUpgradeCost,
   canBuyUpgrade,
 } from "./game/engine";
@@ -36,6 +37,10 @@ function App() {
     window.clearInterval(intervalId);
   };
 }, []);
+
+function handleBuyUpgrade(upgradeId: UpgradeId): void {
+  setGameState((currentState) => buyUpgrade(currentState, upgradeId));
+}
 
   return (
     <main className="app">
@@ -78,9 +83,13 @@ function App() {
             <span>Compras: {purchaseCount}/5</span>
           </div>
 
-          <button type="button" className="buy-button" disabled={!canBuy}>
-            Comprar
-          </button>
+          <button
+              type="button"
+              className="buy-button"
+              disabled={!canBuy}
+              onClick={() => handleBuyUpgrade(upgradeId)}>
+              Comprar
+            </button>
         </article>
       );
     })}
