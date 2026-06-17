@@ -1,6 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, beforeEach } from "vitest";
 import { sortRankingByScore, updateRanking } from "../game/ranking";
+import { loadRankingFromStorage, saveRankingToStorage } from "../game/storage";
 import type { RankingEntry } from "../game/types";
+
+beforeEach(() => {
+  localStorage.clear();
+});
 
 describe("sortRankingByScore", () => {
   it("should sort ranking entries from highest score to lowest score", () => {
@@ -145,5 +150,57 @@ describe("updateRanking", () => {
     expect(nextRanking).toHaveLength(10);
     expect(nextRanking[0].playerName).toBe("New Champion");
     expect(nextRanking.some((entry) => entry.playerName === "Player 10")).toBe(false);
+  });
+});
+
+describe("ranking storage", () => {
+  it("should return an empty ranking when storage is empty", () => {
+    expect(loadRankingFromStorage()).toEqual([]);
+  });
+
+  it("should save and load ranking from localStorage", () => {
+    const ranking: RankingEntry[] = [
+      {
+        playerName: "Lucas",
+        score: 500,
+        savedAt: "2026-06-16T20:00:00.000Z",
+      },
+    ];
+
+    saveRankingToStorage(ranking);
+
+    expect(loadRankingFromStorage()).toEqual(ranking);
+  });
+
+  it("should ignore invalid stored values", () => {
+    localStorage.setItem("kaizen-clicker-ranking", JSON.stringify({ invalid: true }));
+
+    expect(loadRankingFromStorage()).toEqual([]);
+  });
+
+  it("should filter invalid entries from stored ranking", () => {
+    localStorage.setItem(
+      "kaizen-clicker-ranking",
+      JSON.stringify([
+        {
+          playerName: "Lucas",
+          score: 500,
+          savedAt: "2026-06-16T20:00:00.000Z",
+        },
+        {
+          playerName: "Invalid Player",
+          score: "not-a-number",
+          savedAt: "2026-06-16T20:00:00.000Z",
+        },
+      ]),
+    );
+
+    expect(loadRankingFromStorage()).toEqual([
+      {
+        playerName: "Lucas",
+        score: 500,
+        savedAt: "2026-06-16T20:00:00.000Z",
+      },
+    ]);
   });
 });
