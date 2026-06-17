@@ -62,9 +62,7 @@ function App() {
 
   const trimmedPlayerName = playerName.trim();
 
-  if (trimmedPlayerName.length === 0) {
-    return;
-  }
+  if (trimmedPlayerName.length === 0) return;
 
   const nextRankingEntry: RankingEntry = {
     playerName: trimmedPlayerName,
@@ -72,7 +70,7 @@ function App() {
     savedAt: new Date().toISOString(),
   };
 
-  setRanking((currentRanking) => {
+  setRanking((currentRanking: RankingEntry[]) => {
     const nextRanking = updateRanking(currentRanking, nextRankingEntry);
 
     saveRankingToStorage(nextRanking);
