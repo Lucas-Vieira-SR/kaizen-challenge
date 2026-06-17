@@ -89,3 +89,30 @@ export function buyUpgrade(state: GameState, upgradeId: UpgradeId): GameState {
 
 return applyUpgradeEffect(purchasedState, upgradeId);
 }
+
+const TICK_DURATION_MS = 1000;
+
+export function advanceGameByDelta(state: GameState, deltaMs: number): GameState {
+  const totalElapsedMs = state.elapsedMsBuffer + deltaMs;
+  const completedTicks = Math.floor(totalElapsedMs / TICK_DURATION_MS);
+  const nextElapsedMsBuffer = totalElapsedMs % TICK_DURATION_MS;
+
+  if (completedTicks === 0) {
+    return {
+      ...state,
+      elapsedMsBuffer: nextElapsedMsBuffer,
+    };
+  }
+
+  const producedPieces = completedTicks * state.productionPerSecond;
+  const defectivePieces = producedPieces * state.defectRate;
+  const goodPieces = producedPieces - defectivePieces;
+
+  return {
+    ...state,
+    kaizenPoints: state.kaizenPoints + goodPieces,
+    totalProduced: state.totalProduced + producedPieces,
+    totalDefects: state.totalDefects + defectivePieces,
+    elapsedMsBuffer: nextElapsedMsBuffer,
+  };
+}

@@ -9,6 +9,7 @@ export function createInitialGameState(): GameState {
     defectRate: 0.3,
     oee: 0.4,
     autoRecoveryUnlocked: false,
+    elapsedMsBuffer: 0,
     upgrades: {
       fiveS: 0,
       kanban: 0,

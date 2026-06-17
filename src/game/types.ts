@@ -11,4 +11,5 @@ export type GameState = {
     oee: number;
     autoRecoveryUnlocked: boolean;
     upgrades: UpgradePurchaseMap;
+    elapsedMsBuffer: number;
 };

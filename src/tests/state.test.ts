@@ -12,6 +12,7 @@ describe("createInitialGameState", () => {
     expect(state.defectRate).toBe(0.3);
     expect(state.oee).toBe(0.4);
     expect(state.autoRecoveryUnlocked).toBe(false);
+    expect(state.elapsedMsBuffer).toBe(0);
   });
 
   it("should start with zero purchases for all upgrades", () => {
