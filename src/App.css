@@ -144,6 +144,70 @@ h1 {
   background: #475569;
 }
 
+.factory-panel {
+  max-width: 960px;
+  margin: 24px auto 0;
+  padding: 28px;
+  border-radius: 24px;
+  background: #111827;
+  border: 1px solid #334155;
+}
+
+.factory-line {
+  display: grid;
+  grid-template-columns: 140px 1fr 140px;
+  align-items: center;
+  gap: 16px;
+}
+
+.machine {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  border-radius: 18px;
+  background: #1e293b;
+  border: 1px solid #475569;
+  color: #e2e8f0;
+  font-weight: 800;
+}
+
+.conveyor {
+  position: relative;
+  height: 72px;
+  overflow: hidden;
+  border-radius: 999px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      #334155 0 18px,
+      #475569 18px 36px
+    );
+  border: 1px solid #64748b;
+}
+
+.product-piece {
+  position: absolute;
+  top: 50%;
+  left: -32px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #38bdf8;
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.8);
+  transform: translateY(-50%);
+  animation: move-product 1.4s linear infinite;
+}
+
+@keyframes move-product {
+  from {
+    left: -32px;
+  }
+
+  to {
+    left: calc(100% + 32px);
+  }
+}
+
 @media (max-width: 900px) {
   .dashboard-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -166,6 +230,14 @@ h1 {
 
   .dashboard-grid {
     grid-template-columns: 1fr;
+  }
+
+  .factory-line {
+    grid-template-columns: 1fr;
+  }
+
+  .conveyor {
+    height: 56px;
   }
 
   .upgrade-meta {

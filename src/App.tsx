@@ -82,6 +82,21 @@ function App() {
         </article>
       </section>
 
+      <section className="factory-panel">
+        <div className="section-heading">
+          <p className="eyebrow">Linha de produção</p>
+          <h2>Fábrica em operação</h2>
+        </div>
+
+        <div className="factory-line" aria-label="Linha de produção animada">
+          <div className="machine machine-input">Entrada</div>
+          <div className="conveyor">
+            <span className="product-piece" />
+          </div>
+          <div className="machine machine-output">Qualidade</div>
+        </div>
+      </section>
+
       <section className="upgrades-panel">
         <div className="section-heading">
           <p className="eyebrow">Melhorias contínuas</p>
