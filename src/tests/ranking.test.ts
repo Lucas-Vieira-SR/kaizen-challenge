@@ -203,4 +203,25 @@ describe("ranking storage", () => {
       },
     ]);
   });
+  it("should filter null values from stored ranking", () => {
+  localStorage.setItem(
+    "kaizen-clicker-ranking",
+    JSON.stringify([
+      null,
+      {
+        playerName: "Lucas",
+        score: 500,
+        savedAt: "2026-06-16T20:00:00.000Z",
+      },
+    ]),
+  );
+
+  expect(loadRankingFromStorage()).toEqual([
+    {
+      playerName: "Lucas",
+      score: 500,
+      savedAt: "2026-06-16T20:00:00.000Z",
+    },
+  ]);
+});
 });
