@@ -7,7 +7,7 @@ export type UpgradeDefinition = {
     description: string
 };
 
-export const MAX_UPGRADE_PURCHASE = 5;
+export const MAX_UPGRADE_PURCHASES = 5;
 export const UPGRADE_COST_MULTIPLIER = 1.5;
 
 export const UPGRADES: Record<UpgradeId, UpgradeDefinition> = {

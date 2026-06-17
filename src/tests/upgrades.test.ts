@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { calculateUpgradeCost } from "../game/engine";
+import { calculateUpgradeCost, canBuyUpgrade } from "../game/engine";
+import { createInitialGameState } from "../game/state";
 
 describe("calculateUpgradeCost", () => {
   it("should calculate the base cost when the upgrade has no purchases", () => {
@@ -12,5 +13,35 @@ describe("calculateUpgradeCost", () => {
     expect(calculateUpgradeCost("fiveS", 1)).toBe(75);
     expect(calculateUpgradeCost("fiveS", 2)).toBe(113);
     expect(calculateUpgradeCost("kanban", 2)).toBe(450);
+  });
+});
+
+describe("canBuyUpgrade", () => {
+  it("should return false when the player does not have enough points", () => {
+    const state = createInitialGameState();
+
+    expect(canBuyUpgrade(state, "fiveS")).toBe(false);
+  });
+
+  it("should return true when the player has enough points", () => {
+    const state = {
+      ...createInitialGameState(),
+      kaizenPoints: 50,
+    };
+
+    expect(canBuyUpgrade(state, "fiveS")).toBe(true);
+  });
+
+  it("should return false when the upgrade reached the purchase limit", () => {
+    const state = {
+      ...createInitialGameState(),
+      kaizenPoints: 999999,
+      upgrades: {
+        ...createInitialGameState().upgrades,
+        fiveS: 5,
+      },
+    };
+
+    expect(canBuyUpgrade(state, "fiveS")).toBe(false);
   });
 });
