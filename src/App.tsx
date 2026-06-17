@@ -1,9 +1,13 @@
 import { useState } from "react";
 import "./App.css";
+import { calculateUpgradeCost, canBuyUpgrade } from "./game/engine";
 import { createInitialGameState } from "./game/state";
+import { UPGRADES } from "./game/upgrades";
+import type { UpgradeId } from "./game/types";
 
 function App() {
   const [gameState] = useState(() => createInitialGameState());
+  const upgradeIds = Object.keys(UPGRADES) as UpgradeId[];
 
   return (
     <main className="app">
@@ -20,6 +24,40 @@ function App() {
           <span className="metric-label">Pontos Kaizen</span>
           <strong className="metric-value">{gameState.kaizenPoints}</strong>
         </article>
+
+        <section className="upgrades-panel">
+  <div className="section-heading">
+    <p className="eyebrow">Melhorias contínuas</p>
+    <h2>Compre upgrades para otimizar a fábrica</h2>
+  </div>
+
+  <div className="upgrades-grid">
+    {upgradeIds.map((upgradeId) => {
+      const upgrade = UPGRADES[upgradeId];
+      const purchaseCount = gameState.upgrades[upgradeId];
+      const currentCost = calculateUpgradeCost(upgradeId, purchaseCount);
+      const canBuy = canBuyUpgrade(gameState, upgradeId);
+
+      return (
+        <article className="upgrade-card" key={upgrade.id}>
+          <div>
+            <h3>{upgrade.name}</h3>
+            <p>{upgrade.description}</p>
+          </div>
+
+          <div className="upgrade-meta">
+            <span>Custo: {currentCost} pts</span>
+            <span>Compras: {purchaseCount}/5</span>
+          </div>
+
+          <button type="button" className="buy-button" disabled={!canBuy}>
+            Comprar
+          </button>
+        </article>
+      );
+    })}
+  </div>
+</section>
 
         <article className="metric-card">
           <span className="metric-label">Produção / segundo</span>
