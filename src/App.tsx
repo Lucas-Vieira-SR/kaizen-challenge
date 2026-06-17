@@ -16,31 +16,31 @@ function App() {
   const upgradeIds = Object.keys(UPGRADES) as UpgradeId[];
 
   useEffect(() => {
-  lastUpdateRef.current = Date.now();
+    lastUpdateRef.current = Date.now();
 
-  const intervalId = window.setInterval(() => {
-    const now = Date.now();
+    const intervalId = window.setInterval(() => {
+      const now = Date.now();
 
-    if (lastUpdateRef.current === null) {
+      if (lastUpdateRef.current === null) {
+        lastUpdateRef.current = now;
+        return;
+      }
+
+      const deltaMs = now - lastUpdateRef.current;
+
       lastUpdateRef.current = now;
-      return;
-    }
 
-    const deltaMs = now - lastUpdateRef.current;
+      setGameState((currentState) => advanceGameByDelta(currentState, deltaMs));
+    }, 250);
 
-    lastUpdateRef.current = now;
+    return () => {
+      window.clearInterval(intervalId);
+    };
+  }, []);
 
-    setGameState((currentState) => advanceGameByDelta(currentState, deltaMs));
-  }, 250);
-
-  return () => {
-    window.clearInterval(intervalId);
-  };
-}, []);
-
-function handleBuyUpgrade(upgradeId: UpgradeId): void {
-  setGameState((currentState) => buyUpgrade(currentState, upgradeId));
-}
+  function handleBuyUpgrade(upgradeId: UpgradeId): void {
+    setGameState((currentState) => buyUpgrade(currentState, upgradeId));
+  }
 
   return (
     <main className="app">
@@ -55,46 +55,10 @@ function handleBuyUpgrade(upgradeId: UpgradeId): void {
       <section className="dashboard-grid">
         <article className="metric-card">
           <span className="metric-label">Pontos Kaizen</span>
-          <strong className="metric-value">{Math.floor(gameState.kaizenPoints)}</strong>
+          <strong className="metric-value">
+            {Math.floor(gameState.kaizenPoints)}
+          </strong>
         </article>
-
-        <section className="upgrades-panel">
-  <div className="section-heading">
-    <p className="eyebrow">Melhorias contínuas</p>
-    <h2>Compre upgrades para otimizar a fábrica</h2>
-  </div>
-
-  <div className="upgrades-grid">
-    {upgradeIds.map((upgradeId) => {
-      const upgrade = UPGRADES[upgradeId];
-      const purchaseCount = gameState.upgrades[upgradeId];
-      const currentCost = calculateUpgradeCost(upgradeId, purchaseCount);
-      const canBuy = canBuyUpgrade(gameState, upgradeId);
-
-      return (
-        <article className="upgrade-card" key={upgrade.id}>
-          <div>
-            <h3>{upgrade.name}</h3>
-            <p>{upgrade.description}</p>
-          </div>
-
-          <div className="upgrade-meta">
-            <span>Custo: {currentCost} pts</span>
-            <span>Compras: {purchaseCount}/5</span>
-          </div>
-
-          <button
-              type="button"
-              className="buy-button"
-              disabled={!canBuy}
-              onClick={() => handleBuyUpgrade(upgradeId)}>
-              Comprar
-            </button>
-        </article>
-      );
-    })}
-  </div>
-</section>
 
         <article className="metric-card">
           <span className="metric-label">Produção / segundo</span>
@@ -116,6 +80,45 @@ function handleBuyUpgrade(upgradeId: UpgradeId): void {
             {(gameState.oee * 100).toFixed(0)}%
           </strong>
         </article>
+      </section>
+
+      <section className="upgrades-panel">
+        <div className="section-heading">
+          <p className="eyebrow">Melhorias contínuas</p>
+          <h2>Compre upgrades para otimizar a fábrica</h2>
+        </div>
+
+        <div className="upgrades-grid">
+          {upgradeIds.map((upgradeId) => {
+            const upgrade = UPGRADES[upgradeId];
+            const purchaseCount = gameState.upgrades[upgradeId];
+            const currentCost = calculateUpgradeCost(upgradeId, purchaseCount);
+            const canBuy = canBuyUpgrade(gameState, upgradeId);
+
+            return (
+              <article className="upgrade-card" key={upgrade.id}>
+                <div>
+                  <h3>{upgrade.name}</h3>
+                  <p>{upgrade.description}</p>
+                </div>
+
+                <div className="upgrade-meta">
+                  <span>Custo: {currentCost} pts</span>
+                  <span>Compras: {purchaseCount}/5</span>
+                </div>
+
+                <button
+                  type="button"
+                  className="buy-button"
+                  disabled={!canBuy}
+                  onClick={() => handleBuyUpgrade(upgradeId)}
+                >
+                  Comprar
+                </button>
+              </article>
+            );
+          })}
+        </div>
       </section>
     </main>
   );

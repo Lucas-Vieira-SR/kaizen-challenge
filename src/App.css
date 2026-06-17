@@ -143,3 +143,32 @@ h1 {
 .buy-button:disabled:hover {
   background: #475569;
 }
+
+@media (max-width: 900px) {
+  .dashboard-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .upgrades-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .app {
+    padding: 16px;
+  }
+
+  .hero,
+  .upgrades-panel {
+    padding: 24px;
+  }
+
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .upgrade-meta {
+    flex-direction: column;
+  }
+}
