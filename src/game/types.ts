@@ -13,3 +13,10 @@ export type GameState = {
     upgrades: UpgradePurchaseMap;
     elapsedMsBuffer: number;
 };
+
+export type RankingEntry = {
+  playerName: string;
+  score: number;
+  savedAt: string;
+};
+
